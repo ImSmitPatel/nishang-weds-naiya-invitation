@@ -4,6 +4,17 @@
 
 # Serve the app for every invitation route (/en/<guest>, /gu/<guest>, ...).
 # Real files (assets, logo, music) are served first because force = false.
+# Gujarati links get their own entry so WhatsApp shows the Gujarati preview image.
+[[redirects]]
+  from = "/gu"
+  to = "/gu.html"
+  status = 200
+
+[[redirects]]
+  from = "/gu/*"
+  to = "/gu.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
