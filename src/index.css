@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-script: 'Great Vibes', 'Noto Serif Gujarati', cursive;
+  --font-heading: 'Cormorant Garamond', 'Noto Serif Gujarati', Georgia, serif;
+  --font-body: 'EB Garamond', 'Noto Serif Gujarati', Georgia, serif;
+  /* guest names: a crisper display serif, distinct from the Cormorant headings */
+  --font-display: 'Playfair Display', 'Noto Serif Gujarati', Georgia, serif;
+}
+
+/* Gujarati: proper Unicode fonts for every text role (Latin guest names still use Great Vibes) */
+html[lang='gu'] {
+  --font-script: 'Great Vibes', 'Noto Serif Gujarati', serif;
+  --font-heading: 'Noto Serif Gujarati', 'Cormorant Garamond', serif;
+  --font-body: 'Hind Vadodara', 'Noto Sans Gujarati', 'EB Garamond', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background: #4F2233;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-spin-slow { animation: none; }
+}
+
+body {
+  margin: 0;
+  background: #F5EFE3;
+  color: #35251F;
+  font-family: var(--font-body);
+  font-size: 17px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Gujarati glyphs need extra line height; script font is reserved for Latin names */
+html[lang='gu'] body { line-height: 1.7; }
+html[lang='gu'] .font-script:not([lang='en']) {
+  font-family: 'Noto Serif Gujarati', serif;
+  font-weight: 600;
+  font-size: 0.72em;
+  line-height: 1.35;
+}
+html[lang='gu'] .tracking-\[0\.3em\],
+html[lang='gu'] .tracking-\[0\.35em\],
+html[lang='gu'] .tracking-\[0\.25em\] { letter-spacing: 0.04em; }
+
+::selection { background: #4F2233; color: #FFFDF8; }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* ---------- Hero: falling leaves, hanging diyas ---------- */
+.leaf-fall {
+  will-change: transform;
+  animation-name: leaf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.leaf-sway {
+  animation-name: leaf-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@keyframes leaf-fall {
+  from { transform: translate3d(0, -12vh, 0); }
+  to { transform: translate3d(var(--drift, 0px), 112vh, 0); }
+}
+@keyframes leaf-sway {
+  from { transform: translateX(-18px) rotate(-28deg) rotateY(0deg); }
+  to { transform: translateX(18px) rotate(32deg) rotateY(70deg); }
+}
+
+.hero-chain {
+  background:
+    radial-gradient(circle, #e6cf98 0 2.4px, transparent 2.9px) center top / 8px 22px repeat-y,
+    linear-gradient(#b69a65, #b69a65) center / 1.5px 100% no-repeat;
+}
+.diya-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: diya-flicker 1.3s ease-in-out infinite;
+}
+.diya-halo {
+  background: radial-gradient(circle, rgba(255, 196, 102, 0.42), rgba(255, 160, 60, 0.12) 38%, transparent 68%);
+  animation: diya-glow 2.6s ease-in-out infinite;
+}
+@keyframes diya-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  20% { transform: scale(0.95, 1.08) skewX(2.5deg); }
+  45% { transform: scale(1.04, 0.93) skewX(-2deg); }
+  70% { transform: scale(0.97, 1.05) skewX(1.5deg); }
+}
+@keyframes diya-glow {
+  0%, 100% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.95); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf-fall, .leaf-sway, .diya-flame, .diya-halo { animation: none; }
+}
+
+/* ---------- Countdown dials ---------- */
+.dial-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 40s linear infinite;
+}
+.dial-ping { animation: dial-ping 1s ease-out forwards; }
+@keyframes dial-ping {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.16); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial-spin, .dial-ping { animation: none; }
+  .dial-ping { opacity: 0; }
+}
+
+/* Cover and countdown (both languages) on crumpled plum velvet (seamless 1024px tile) with a soft dark vignette */
+html .bg-royal {
+  background-color: #3a1a25;
+  background-image:
+    radial-gradient(ellipse at center, rgba(120, 72, 86, 0.18), transparent 55%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(18, 7, 12, 0.55) 100%),
+    url('/textures/plum-velvet.webp');
+  background-size: auto, auto, 1024px 1024px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}

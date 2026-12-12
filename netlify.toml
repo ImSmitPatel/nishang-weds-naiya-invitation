@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Serve the app for every invitation route (/en/<guest>, /gu/<guest>, ...).
+# Real files (assets, logo, music) are served first because force = false.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

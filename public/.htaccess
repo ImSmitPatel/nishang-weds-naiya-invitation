@@ -1,0 +1,6 @@
+# Apache / cPanel hosting: send all non-file routes to index.html
+RewriteEngine On
+RewriteBase /
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
