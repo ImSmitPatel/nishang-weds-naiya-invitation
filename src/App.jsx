@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import content from './i18n.js';
 import { navigate, parseLocation } from './lib/route.js';
@@ -7,7 +7,7 @@ import Invitation from './components/Invitation.jsx';
 import Ceremonies from './components/Ceremonies.jsx';
 import WeddingCard from './components/WeddingCard.jsx';
 import RsvpSection from './components/RsvpSection.jsx';
-import { LanguageSwitch, MusicToggle } from './components/Chrome.jsx';
+import { MusicToggle } from './components/Chrome.jsx';
 
 export default function App() {
   const [route, setRoute] = useState(() => parseLocation());
@@ -37,17 +37,9 @@ export default function App() {
     document.title = t.pageTitle(route.guestName);
   }, [t, route.guestName]);
 
-  const switchLang = useCallback(
-    (lang) => {
-      navigate(lang, route.slug, route.mode);
-      setRoute((r) => ({ ...r, lang }));
-    },
-    [route.slug, route.mode]
-  );
-
   return (
     <MotionConfig reducedMotion="user">
-      <LanguageSwitch lang={route.lang} slug={route.slug} mode={route.mode} onSwitch={switchLang} />
+      {/* No language switch: each guest gets a link in their own language (/en/… or /gu/…). */}
       <MusicToggle t={t} />
       <main className="overflow-x-clip">
         <Hero t={t} />
