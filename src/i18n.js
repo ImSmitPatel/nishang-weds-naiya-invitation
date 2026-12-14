@@ -40,12 +40,14 @@ const content = {
         {
           name: 'Shri Naresh Babubhai Patel',
           spouse: 'Smt. Jyoti Naresh Patel',
+          family: 'Kalp', // groom's brother
           place: 'Kharghar, Navi Mumbai',
           phone: '8080799199',
         },
         {
           name: 'Shri Ramesh Babubhai Patel',
           spouse: 'Smt. Sushila Ramesh Patel',
+          family: 'Aarana', // groom's cousin sister
           place: 'Subhanpura, Vadodara',
           phone: '9726299199',
         },
@@ -159,12 +161,14 @@ const content = {
         {
           name: 'શ્રી નરેશ બાબુભાઈ પટેલ',
           spouse: 'શ્રીમતી જ્યોતિ નરેશ પટેલ',
+          family: 'કલ્પ',
           place: 'ખારઘર, નવી મુંબઈ',
           phone: '8080799199',
         },
         {
           name: 'શ્રી રમેશ બાબુભાઈ પટેલ',
           spouse: 'શ્રીમતી સુશીલા રમેશ પટેલ',
+          family: 'આરાના',
           place: 'સુભાનપુરા, વડોદરા',
           phone: '9726299199',
         },

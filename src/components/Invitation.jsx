@@ -71,6 +71,7 @@ export default function Invitation({ t, lang, guestName }) {
               <OrnateCard className="h-full px-8 py-9">
                 <p className="font-heading text-xl sm:text-2xl font-semibold text-burgundy">{h.name}</p>
                 <p className="font-body text-lg text-brown mt-1">{h.spouse}</p>
+                {h.family && <p className="font-body text-lg text-brown mt-0.5">{h.family}</p>}
                 {h.place && <p className="font-body text-brown/70 mt-3">{h.place}</p>}
                 {h.phone && (
                   <a
