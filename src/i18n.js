@@ -81,18 +81,14 @@ const content = {
       groom: {
         name: 'Nishang',
         lines: [
-          'Grandson of Smt. Bhanuben Patel & Shri Babubhai Patel',
           'Son of Smt. Jyotiben Patel & Shri Nareshbhai Patel',
-          'Smt. Sushilaben Patel & Shri Rameshbhai Patel',
         ],
       },
       with: 'with',
       bride: {
         name: 'Naiya',
         lines: [
-          'Granddaughter of Smt. Amratben Patel & Shri Jayantibhai Patel',
           'Daughter of Smt. Shilpaben Patel & Shri Manishbhai Patel',
-          'Smt. Shushilaben Patel & Shri Hiteshbhai Patel',
         ],
       },
       date: 'on Thursday, 11th February, 2027',
