@@ -31,6 +31,12 @@ const content = {
       couple: 'Nishang & Naiya',
       invitedBy: 'Invited By',
       hosts: [
+        // groom's grandparents: shown first, on their own centred row
+        {
+          name: 'Shri Babubhai Dahyabhai Patel',
+          spouse: 'Smt. Bhanuben Babubhai Patel',
+          elder: true,
+        },
         {
           name: 'Shri Naresh Babubhai Patel',
           spouse: 'Smt. Jyoti Naresh Patel',
@@ -144,6 +150,12 @@ const content = {
       couple: 'ચિ. નિશાંગ સંગ ચિ. નૈયા',
       invitedBy: 'નિમંત્રક',
       hosts: [
+        // વરરાજાના દાદા-દાદી: પહેલી હરોળમાં, વચ્ચે
+        {
+          name: 'શ્રી બાબુભાઈ ડાહ્યાભાઈ પટેલ',
+          spouse: 'શ્રીમતી ભાનુબેન બાબુભાઈ પટેલ',
+          elder: true,
+        },
         {
           name: 'શ્રી નરેશ બાબુભાઈ પટેલ',
           spouse: 'શ્રીમતી જ્યોતિ નરેશ પટેલ',

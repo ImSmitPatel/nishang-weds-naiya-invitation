@@ -63,18 +63,24 @@ export default function Invitation({ t, lang, guestName }) {
 
         <div className="mt-8 grid gap-9 sm:gap-6 sm:grid-cols-2">
           {t.invite.hosts.map((h, i) => (
-            <Reveal key={h.phone} delay={0.1 + i * 0.12}>
+            <Reveal
+              key={h.name}
+              delay={0.1 + i * 0.12}
+              className={h.elder ? 'sm:col-span-2 sm:w-[calc(50%-0.75rem)] sm:mx-auto' : ''}
+            >
               <OrnateCard className="h-full px-8 py-9">
                 <p className="font-heading text-xl sm:text-2xl font-semibold text-burgundy">{h.name}</p>
                 <p className="font-body text-lg text-brown mt-1">{h.spouse}</p>
-                <p className="font-body text-brown/70 mt-3">{h.place}</p>
-                <a
-                  href={`tel:+91${h.phone}`}
-                  className="inline-flex items-center gap-1.5 mt-2 font-body text-burgundy hover:text-burgundy-light underline-offset-4 hover:underline"
-                >
-                  {Icon.phone}
-                  <span lang="en">{t.invite.mobile} {h.phone}</span>
-                </a>
+                {h.place && <p className="font-body text-brown/70 mt-3">{h.place}</p>}
+                {h.phone && (
+                  <a
+                    href={`tel:+91${h.phone}`}
+                    className="inline-flex items-center gap-1.5 mt-2 font-body text-burgundy hover:text-burgundy-light underline-offset-4 hover:underline"
+                  >
+                    {Icon.phone}
+                    <span lang="en">{t.invite.mobile} {h.phone}</span>
+                  </a>
+                )}
               </OrnateCard>
             </Reveal>
           ))}
