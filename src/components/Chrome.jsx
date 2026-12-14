@@ -35,27 +35,63 @@ export function LanguageSwitch({ lang, slug, mode, onSwitch }) {
   );
 }
 
-/** Mute/unmute control — only rendered when the music file exists. Never autoplays. */
+/**
+ * Music toggle, only rendered when the music file exists.
+ * Music is on by default. Browsers only allow sound after a real interaction, so we keep trying on
+ * every touch, tap, key press and scroll until one of them is accepted (on phones that is usually
+ * the end of the first swipe or tap). Muting is remembered for the visit and never overridden.
+ * The quiet level is baked into the mp3 itself, because iPhones ignore the volume setting.
+ */
+const MUSIC_VOLUME = 1;
+
 export function MusicToggle({ t }) {
   const audioRef = useRef(null);
+  const mutedByGuest = useRef(false);
+  const btnRef = useRef(null);
   const [available, setAvailable] = useState(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (!config.musicSrc) return undefined;
     const a = new Audio();
-    a.preload = 'metadata';
+    a.preload = 'auto';
     a.loop = true;
-    a.volume = 0.45;
+    a.volume = MUSIC_VOLUME;
+    a.setAttribute('playsinline', '');
     const ok = () => setAvailable(true);
+    const onPause = () => setPlaying(false);
+    const onPlay = () => setPlaying(true);
     a.addEventListener('loadedmetadata', ok);
-    a.addEventListener('pause', () => setPlaying(false));
-    a.addEventListener('play', () => setPlaying(true));
+    a.addEventListener('pause', onPause);
+    a.addEventListener('play', onPlay);
     a.src = config.musicSrc;
     audioRef.current = a;
+
+    // keep listening until a play attempt succeeds; the toggle handles its own taps
+    const docEvents = ['touchend', 'pointerup', 'click', 'keydown', 'touchstart', 'pointerdown'];
+    let done = false;
+    const stop = () => {
+      done = true;
+      docEvents.forEach((e) => document.removeEventListener(e, attempt, true));
+      window.removeEventListener('scroll', attempt);
+    };
+    function attempt(e) {
+      if (done) return;
+      if (e && btnRef.current && btnRef.current.contains(e.target)) return;
+      if (mutedByGuest.current) return stop();
+      if (!a.paused) return stop();
+      a.play().then(stop, () => {});
+    }
+    docEvents.forEach((e) => document.addEventListener(e, attempt, true));
+    window.addEventListener('scroll', attempt, { passive: true });
+    attempt(); // works straight away where autoplay is allowed
+
     return () => {
+      stop();
       a.pause();
       a.removeEventListener('loadedmetadata', ok);
+      a.removeEventListener('pause', onPause);
+      a.removeEventListener('play', onPlay);
     };
   }, []);
 
@@ -63,12 +99,18 @@ export function MusicToggle({ t }) {
   const toggle = () => {
     const a = audioRef.current;
     if (!a) return;
-    if (a.paused) a.play().catch(() => {});
-    else a.pause();
+    if (a.paused) {
+      mutedByGuest.current = false;
+      a.play().catch(() => {});
+    } else {
+      mutedByGuest.current = true;
+      a.pause();
+    }
   };
 
   return (
     <button
+      ref={btnRef}
       type="button"
       onClick={toggle}
       aria-pressed={playing}

@@ -33,7 +33,8 @@ const config = {
 
   /**
    * Background music (optional). Put an mp3 in /public/music/ and set the path.
-   * The mute/unmute button only appears when the file actually exists. Music never autoplays.
+   * The mute/unmute button only appears when the file actually exists. Music is on by default
+   * (it starts on the guest's first tap, since browsers block sound before that) and plays quietly.
    */
   musicSrc: '/music/wedding-instrumental.mp3',
 
