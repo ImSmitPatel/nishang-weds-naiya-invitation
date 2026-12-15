@@ -24,7 +24,7 @@ domain.com/                →  English  · "Dear Family & Friends"
 | 4 | **Proof-read the Gujarati text** against the printed Gujarati card. Every word lives in one file. | `src/i18n.js` |
 | 5 | Ceremonies show Shree Ganesh and Sangeet (Tue) and Mamera Pujan and Varyatra (Wed); the meal events were removed on request. To add one, add it to `days[].events` in both languages with an `icon` of `ganesh`, `sangeet`, `kalash` or `dhol`. | `src/i18n.js` |
 | 6 | Set the real domain. It is used for the WhatsApp preview image and the generated links. | `.env → VITE_SITE_URL` |
-| 7 | *(Optional)* Add background music. Put the file at `public/music/wedding-instrumental.mp3`. The mute/unmute button appears automatically, and the music never autoplays. | `public/music/` |
+| 7 | Background music lives at `public/music/rajasthani-instrumental.mp3` (path set by `musicSrc` in `src/config.js`). It is on by default and starts on the guest's first touch; the mute button appears automatically. Keep the file itself quiet, because iPhones ignore the volume setting. | `public/music/` |
 | 8 | Add the guest invitation PDFs as `public/invitations/nishang-naiya-invitation-en.pdf` and `…-gu.pdf`. Each language's **Download Invitation** button appears only once its file exists. | `public/invitations/` |
 | 9 | *(Optional)* Regenerate `public/og-image.jpg` (1200×630) once the real logo is in place. This is the WhatsApp link preview. | `public/` |
 

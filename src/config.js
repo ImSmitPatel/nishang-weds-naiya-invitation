@@ -36,7 +36,7 @@ const config = {
    * The mute/unmute button only appears when the file actually exists. Music is on by default
    * (it starts on the guest's first tap, since browsers block sound before that) and plays quietly.
    */
-  musicSrc: '/music/wedding-instrumental.mp3',
+  musicSrc: '/music/rajasthani-instrumental.mp3',
 
   /**
    * Wedding venue. ⚠️ CONFIRM BEFORE DEPLOYING.
