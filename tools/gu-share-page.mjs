@@ -17,7 +17,7 @@ const gu = html
   .replace(/(<meta name="description" content=")[^"]*"/, `$1${DESC}"`)
   .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${TITLE}"`)
   .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${DESC}"`)
-  .replace(/\/og-image\.jpg(\?v=\d+)?"/, '/og-image-gu.jpg?v=1"')
+  .replace(/\/og-image\.jpg(\?v=\d+)?"/, '/og-image-gu.jpg?v=2"')
   .replace(/(<meta property="og:url" content="[^"]*?)\/"/, '$1/gu/"');
 
 if (gu === html || !gu.includes('og-image-gu.jpg')) {

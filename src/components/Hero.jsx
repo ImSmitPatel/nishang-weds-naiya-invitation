@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import {
+  animate,
   motion,
   useAnimationFrame,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -10,9 +10,10 @@ import {
   useTransform,
 } from 'framer-motion';
 import Logo from './Logo.jsx';
-import { Corners, Divider, Mandala } from './Ornaments.jsx';
+import { Corners, Divider } from './Ornaments.jsx';
 import HangingDiya from './hero/HangingDiya.jsx';
 import FallingLeaves from './hero/FallingLeaves.jsx';
+import PalaceScene from './hero/PalaceScene.jsx';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -52,125 +53,84 @@ export default function Hero({ t }) {
   const trackRef = useRef(null);
   const [sx, sy] = useTilt(reduced);
 
-  // 3D tilt of the jharokha; the couple sits deeper in Z so it parallaxes behind the arch.
-  const rotateY = useTransform(sx, [-1, 1], [-13, 13]);
-  const rotateX = useTransform(sy, [-1, 1], [9, -9]);
-  const coupleX = useTransform(sx, [-1, 1], [9, -9]);
-  const glareX = useTransform(sx, [-1, 1], [80, 20]);
-  const glareY = useTransform(sy, [-1, 1], [70, 15]);
-  const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,244,222,.55), rgba(255,244,222,0) 48%)`;
+  // gentle 3D sway of the whole palace
+  const tiltY = useTransform(sx, [-1, 1], [-2.6, 2.6]);
+  const tiltX = useTransform(sy, [-1, 1], [1, -1]);
+  const monoX = useTransform(sx, [-1, 1], [10, -10]);
 
-  // Scroll story: the jharokha recedes, then the logo zooms out into place, then the date.
+  // Scroll story: doors open, we walk through to the couple, then the names and the date.
   const { scrollYProgress: p } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
-  const sceneOpacity = useTransform(p, [0, 0.06, 0.4], [1, 1, 0]);
-  const sceneScale = useTransform(p, [0, 0.45], [1, reduced ? 1 : 0.8]);
-  const sceneY = useTransform(p, [0, 0.45], [0, reduced ? 0 : -30]);
-  const logoOpacity = useTransform(p, [0.16, 0.46], [0, 1]);
-  const logoScale = useTransform(p, [0.16, 0.6], reduced ? [1, 1] : [2.8, 1]);
-  const logoBlurPx = useTransform(p, [0.16, 0.5], reduced ? [0, 0] : [10, 0]);
-  const logoFilter = useMotionTemplate`blur(${logoBlurPx}px)`;
-  const dateOpacity = useTransform(p, [0.55, 0.72], [0, 1]);
-  const dateY = useTransform(p, [0.55, 0.72], [18, 0]);
-  const hintOpacity = useTransform(p, [0, 0.85, 0.97], [1, 1, 0]);
+  const monoOpacity = useTransform(p, [0.06, 0.2], [1, 0]);
+  const monoY = useTransform(p, [0, 0.2], [0, reduced ? 0 : -90]);
+  const dimOpacity = useTransform(p, [0.8, 0.88], [0, 1]);
+  const logoOpacity = useTransform(p, [0.81, 0.89], [0, 1]);
+  const logoScale = useTransform(p, [0.81, 0.92], reduced ? [1, 1] : [2, 1]);
+  const dateOpacity = useTransform(p, [0.89, 0.95], [0, 1]);
+  const dateY = useTransform(p, [0.89, 0.95], [18, 0]);
+  const hintOpacity = useTransform(p, [0, 0.05, 0.12], [1, 1, 0]);
 
+  // tapping "open" plays the whole journey at a steady pace; any touch or wheel hands control back
   const onHint = (e) => {
     const track = trackRef.current;
     if (!track) return;
     e.preventDefault();
-    const scrollable = track.offsetHeight - window.innerHeight;
-    const target =
-      p.get() < 0.7
-        ? track.offsetTop + scrollable * 0.78
-        : document.getElementById('invitation')?.offsetTop ?? track.offsetTop + track.offsetHeight;
-    window.scrollTo({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+    const end = track.offsetTop + (track.offsetHeight - window.innerHeight) * 0.97;
+    if (reduced) {
+      window.scrollTo({ top: end, behavior: 'instant' });
+      return;
+    }
+    const run = animate(window.scrollY, end, {
+      duration: 8,
+      ease: [0.4, 0, 0.5, 1],
+      onUpdate: (y) => window.scrollTo({ top: y, behavior: 'instant' }),
+      onComplete: () => release(),
+    });
+    const events = ['wheel', 'touchstart', 'keydown'];
+    const release = () => {
+      run.stop();
+      events.forEach((n) => window.removeEventListener(n, release));
+    };
+    events.forEach((n) => window.addEventListener(n, release, { passive: true }));
   };
 
   return (
-    <section id="home" ref={trackRef} className="relative h-[240svh] bg-burgundy text-beige">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-royal">
-        {/* backdrop: soft glow, watermark mandalas, double gold border */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(182,154,101,.22),transparent_65%)]" />
-        <Mandala className="absolute -left-40 -top-40 w-96 h-96 text-gold/15" />
-        <Mandala className="absolute -right-40 -bottom-40 w-96 h-96 text-gold/15" />
-        <div className="absolute inset-3 sm:inset-5 border border-gold/40 pointer-events-none" />
-        <div className="absolute inset-[18px] sm:inset-[26px] border border-gold/20 pointer-events-none" />
-        <Corners className="text-gold/80" inset="m-4 sm:m-6" />
+    <section id="home" ref={trackRef} className="relative h-[520svh] bg-burgundy text-beige">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-royal" style={{ '--w': 'min(105vw, 60svh)' }}>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgba(150,52,84,.45),transparent_65%)]" />
 
-        {/* stage 1: the jharokha with the couple behind it */}
+        {/* the couple's monogram in the night sky, above the palace */}
+        <motion.div className="absolute inset-0" style={{ opacity: monoOpacity, y: monoY, x: monoX }}>
+          <motion.img
+            src="/hero/palace/mono.webp"
+            alt="N & N"
+            className="absolute left-1/2 max-w-none"
+            style={{ width: 'calc(var(--w) * .46)', x: '-50%', bottom: 'calc(var(--w) * 1.235)' }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.6, delay: 0.5, ease }}
+            draggable="false"
+          />
+        </motion.div>
+
+        <PalaceScene progress={p} tiltX={tiltX} tiltY={tiltY} reduced={reduced} />
+
+        {/* soft shade at the foot so the hint stays readable */}
         <motion.div
-          className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-10 pb-24"
-          style={{ opacity: sceneOpacity, scale: sceneScale, y: sceneY }}
-        >
+          className="absolute inset-x-0 bottom-0 h-48 bg-[radial-gradient(ellipse_32%_70%_at_50%_75%,rgba(29,10,18,.8),transparent)] pointer-events-none"
+          style={{ opacity: hintOpacity }}
+        />
+
+        {/* names and date, over the dimmed courtyard */}
+        <motion.div className="absolute inset-0 bg-[#2a101b]/85" style={{ opacity: dimOpacity }} />
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-10 pointer-events-none">
           <motion.img
             src="/ganesh.png"
             alt={t.invocation}
-            className="relative h-20 sm:h-28 w-auto mb-3 sm:mb-5 drop-shadow-[0_0_12px_rgba(217,196,154,.35)]"
-            initial={{ opacity: 0, y: -10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1.2, delay: 0.2, ease }}
+            className="relative h-20 sm:h-24 w-auto mb-6"
+            style={{ opacity: dateOpacity }}
             draggable="false"
           />
-
-          <motion.div
-            className="relative h-[min(64svh,106vw)] aspect-[696/844]"
-            style={{ perspective: 1100 }}
-            initial={{ opacity: 0, y: 50, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1.6, ease, delay: 0.3 }}
-          >
-            <motion.div
-              className="absolute inset-0"
-              style={{ rotateX, rotateY, transformStyle: 'preserve-3d', willChange: 'transform' }}
-            >
-              {/* warm light inside the arch, deepest layer */}
-              <motion.div
-                className="absolute rounded-t-full bg-[radial-gradient(ellipse_at_50%_70%,rgba(242,186,120,.55),rgba(182,154,101,.18)_55%,transparent_75%)]"
-                style={{ left: '27%', width: '46%', top: '30%', height: '46%', z: -140 }}
-              />
-              {/* the couple, standing behind the frame */}
-              <motion.img
-                src="/hero/couple.webp"
-                alt=""
-                aria-hidden="true"
-                className="absolute h-auto select-none"
-                style={{ left: '37.5%', width: '35%', bottom: '15%', x: coupleX, z: -70 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1.4, delay: 0.9 }}
-                draggable="false"
-                decoding="async"
-              />
-              {/* the carved jharokha */}
-              <img
-                src="/hero/frame.webp"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full select-none drop-shadow-[0_28px_36px_rgba(30,6,14,.55)]"
-                draggable="false"
-                fetchpriority="high"
-              />
-              {/* moving light sheen, clipped to the frame's shape */}
-              <motion.div
-                className="absolute inset-0 mix-blend-soft-light pointer-events-none"
-                style={{
-                  backgroundImage: glare,
-                  WebkitMaskImage: 'url(/hero/frame.webp)',
-                  maskImage: 'url(/hero/frame.webp)',
-                  WebkitMaskSize: '100% 100%',
-                  maskSize: '100% 100%',
-                  z: 1,
-                }}
-              />
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* stage 2: logo zooms out into place, then the date */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-16 pointer-events-none">
-          <motion.div
-            className="relative w-[70vw] max-w-[360px] sm:max-w-[400px]"
-            style={{ opacity: logoOpacity, scale: logoScale, filter: logoFilter }}
-          >
+          <motion.div className="relative w-[70vw] max-w-[360px] sm:max-w-[400px]" style={{ opacity: logoOpacity, scale: logoScale }}>
             <Logo tone="light" className="w-full" />
           </motion.div>
           <motion.div className="relative text-center mt-6 sm:mt-8" style={{ opacity: dateOpacity, y: dateY }}>
@@ -182,10 +142,15 @@ export default function Hero({ t }) {
           </motion.div>
         </div>
 
+        <div className="absolute inset-3 sm:inset-5 border border-gold/40 pointer-events-none" />
+        <Corners className="text-gold/80" inset="m-4 sm:m-6" />
+
         {/* leaves drift over everything; diyas hang from the top */}
         {!reduced && <FallingLeaves />}
-        <HangingDiya id="diya-l" className="left-[7%] sm:left-[12%] lg:left-[18%]" chain="h-[7svh] sm:h-[16svh]" delay={0.5} swing={3.4} reduced={reduced} />
-        <HangingDiya id="diya-r" className="right-[7%] sm:right-[12%] lg:right-[18%]" chain="h-[11svh] sm:h-[24svh]" delay={0.8} swing={4.1} reduced={reduced} />
+        <motion.div style={{ opacity: monoOpacity }}>
+          <HangingDiya id="diya-l" className="left-[4%] sm:left-[12%] lg:left-[18%]" chain="h-[4svh] sm:h-[10svh]" delay={0.5} swing={3.4} reduced={reduced} />
+          <HangingDiya id="diya-r" className="right-[4%] sm:right-[12%] lg:right-[18%]" chain="h-[8svh] sm:h-[16svh]" delay={0.8} swing={4.1} reduced={reduced} />
+        </motion.div>
 
         <motion.a
           href="#invitation"
@@ -200,7 +165,7 @@ export default function Hero({ t }) {
             animate={{ opacity: 1 }}
             transition={{ delay: 1.8, duration: 1 }}
           >
-          <span className="font-heading text-sm sm:text-base tracking-[0.25em] uppercase whitespace-nowrap">{t.hero.scroll}</span>
+          <span className="font-heading font-semibold text-sm sm:text-base tracking-[0.25em] uppercase whitespace-nowrap [text-shadow:0_1px_6px_rgba(29,10,18,.95)]">{t.hero.scroll}</span>
           <span className="block w-6 h-10 rounded-full border border-gold-light/70 relative" aria-hidden="true">
             <motion.span
               className="absolute left-1/2 top-2 -ml-[3px] w-1.5 h-1.5 rounded-full bg-gold-light"

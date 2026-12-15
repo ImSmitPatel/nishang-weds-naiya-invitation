@@ -131,3 +131,8 @@ html .bg-royal {
   background-size: auto, auto, 1024px 1024px;
   background-repeat: no-repeat, no-repeat, repeat;
 }
+
+/* lamps on the palace cover */
+.palace-glow { background: radial-gradient(circle, rgba(255, 206, 120, 0.55), rgba(255, 170, 70, 0.18) 45%, transparent 70%); animation: palace-glow 3.2s ease-in-out infinite; }
+@keyframes palace-glow { 0%, 100% { opacity: 0.55; } 30% { opacity: 0.95; } 55% { opacity: 0.65; } 75% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .palace-glow { animation: none; } }
