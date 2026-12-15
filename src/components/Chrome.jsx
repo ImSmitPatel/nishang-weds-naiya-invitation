@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import config from '../config.js';
 import content from '../i18n.js';
 import { LANGS, buildHref } from '../lib/route.js';
-import { Divider } from './Ornaments.jsx';
+import { Divider, Mandala } from './Ornaments.jsx';
 
 /** Fixed top-right "EN | ગુજરાતી" switch. Keeps the guest slug. */
 export function LanguageSwitch({ lang, slug, mode, onSwitch }) {
@@ -133,20 +133,27 @@ export function MusicToggle({ t }) {
   );
 }
 
+/** Closing footer on the same crumpled plum velvet as the cover. */
 export function Footer({ t }) {
   return (
-    <footer className="bg-burgundy-dark text-beige text-center px-6 py-14">
-      <img
-        src="/logo-line-light.png"
-        alt="Nishang weds Naiya"
-        className="block mx-auto w-[85%] max-w-[26rem] h-auto"
-        loading="lazy"
-        decoding="async"
-      />
-      <Divider className="text-gold/80 mt-3" width="w-44" />
-      <p className="font-heading text-base sm:text-lg mt-4 text-beige/85">{t.footer.line}</p>
-      <p className="font-heading tracking-[0.2em] text-sm text-gold mt-2">{t.hero.date}</p>
-      <p className="font-body text-sm text-gold-light/80 mt-6">{t.footer.hashtag}</p>
+    <footer className="relative overflow-hidden bg-burgundy-dark bg-royal text-beige text-center px-6 pt-20 pb-24 sm:pt-24 sm:pb-24">
+      <div className="absolute inset-x-0 top-0 h-px bg-gold/70" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-[5px] h-px bg-gold/30" aria-hidden="true" />
+      <Mandala className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[30rem] h-[30rem] max-w-none text-gold/10 pointer-events-none" />
+      <div className="relative">
+        <p className="font-heading text-lg sm:text-xl text-beige/90">{t.footer.line}</p>
+        <img
+          src="/logo-line-light.png"
+          alt="Nishang weds Naiya"
+          className="block mx-auto mt-6 w-[85%] max-w-[26rem] h-auto"
+          loading="lazy"
+          decoding="async"
+        />
+        <Divider className="text-gold mt-5" width="w-44" />
+        <p className="font-heading text-base sm:text-lg tracking-[0.12em] [html[lang=gu]_&]:tracking-normal text-gold-light mt-4">
+          {t.hero.weekday} · {t.hero.date}
+        </p>
+      </div>
     </footer>
   );
 }

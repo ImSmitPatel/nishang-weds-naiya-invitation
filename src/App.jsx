@@ -7,7 +7,7 @@ import Invitation from './components/Invitation.jsx';
 import Ceremonies from './components/Ceremonies.jsx';
 import WeddingCard from './components/WeddingCard.jsx';
 import RsvpSection from './components/RsvpSection.jsx';
-import { MusicToggle } from './components/Chrome.jsx';
+import { Footer, MusicToggle } from './components/Chrome.jsx';
 
 export default function App() {
   const [route, setRoute] = useState(() => parseLocation());
@@ -48,6 +48,7 @@ export default function App() {
         <Ceremonies t={t} />
         <RsvpSection t={t} lang={route.lang} guestName={route.guestName} />
       </main>
+      <Footer t={t} />
     </MotionConfig>
   );
 }
