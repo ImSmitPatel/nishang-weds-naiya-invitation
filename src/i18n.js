@@ -21,7 +21,8 @@ const content = {
     hero: {
       weekday: 'Thursday',
       date: '11 February 2027',
-      scroll: 'Scroll to open',
+      tap: 'Tap to open',
+      scroll: 'Scroll down',
     },
     invite: {
       dear: 'Dear',
@@ -143,7 +144,8 @@ const content = {
     hero: {
       weekday: 'ગુરુવાર',
       date: '૧૧ ફેબ્રુઆરી ૨૦૨૭',
-      scroll: 'આમંત્રણ ખોલો',
+      tap: 'ખોલવા માટે સ્પર્શ કરો',
+      scroll: 'આગળ વાંચો',
     },
     invite: {
       dear: 'આત્મીય સ્વજન શ્રી',

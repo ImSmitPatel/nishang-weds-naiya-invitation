@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   animate,
   motion,
   useAnimationFrame,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -48,9 +47,35 @@ function useTilt(disabled) {
   return [useSpring(tx, spring), useSpring(ty, spring)];
 }
 
+/** Holds the page still at the top while `locked`. */
+function useScrollLock(locked) {
+  useLayoutEffect(() => {
+    if (!locked) return undefined;
+    const root = document.documentElement;
+    const toTop = () => {
+      if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    const block = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    // a refresh further down the page must still begin at the closed doors
+    window.history.scrollRestoration = 'manual';
+    root.classList.add('cover-locked');
+    toTop();
+    window.addEventListener('scroll', toTop);
+    window.addEventListener('touchmove', block, { passive: false }); // older iPhones ignore overflow: hidden
+    return () => {
+      root.classList.remove('cover-locked');
+      window.removeEventListener('scroll', toTop);
+      window.removeEventListener('touchmove', block);
+    };
+  }, [locked]);
+}
+
 export default function Hero({ t }) {
   const reduced = useReducedMotion();
-  const trackRef = useRef(null);
+  const [stage, setStage] = useState('closed'); // closed -> opening -> open
+  useScrollLock(stage !== 'open');
   const [sx, sy] = useTilt(reduced);
 
   // gentle 3D sway of the whole palace
@@ -58,8 +83,8 @@ export default function Hero({ t }) {
   const tiltX = useTransform(sy, [-1, 1], [1, -1]);
   const monoX = useTransform(sx, [-1, 1], [10, -10]);
 
-  // Scroll story: doors open, we walk through to the couple, then the names and the date.
-  const { scrollYProgress: p } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+  // The story, 0..1, played by one tap: doors open, we walk through to the couple, then the names and the date.
+  const p = useMotionValue(0);
   const monoOpacity = useTransform(p, [0.06, 0.2], [1, 0]);
   const monoY = useTransform(p, [0, 0.2], [0, reduced ? 0 : -90]);
   const dimOpacity = useTransform(p, [0.8, 0.88], [0, 1]);
@@ -69,33 +94,21 @@ export default function Hero({ t }) {
   const dateY = useTransform(p, [0.89, 0.95], [18, 0]);
   const hintOpacity = useTransform(p, [0, 0.05, 0.12], [1, 1, 0]);
 
-  // tapping "open" plays the whole journey at a steady pace; any touch or wheel hands control back
-  const onHint = (e) => {
-    const track = trackRef.current;
-    if (!track) return;
-    e.preventDefault();
-    const end = track.offsetTop + (track.offsetHeight - window.innerHeight) * 0.97;
+  // a tap anywhere plays the whole journey; scrolling is released once the names have settled
+  useEffect(() => {
+    if (stage !== 'opening') return undefined;
     if (reduced) {
-      window.scrollTo({ top: end, behavior: 'instant' });
-      return;
+      p.set(1);
+      setStage('open');
+      return undefined;
     }
-    const run = animate(window.scrollY, end, {
-      duration: 8,
-      ease: [0.4, 0, 0.5, 1],
-      onUpdate: (y) => window.scrollTo({ top: y, behavior: 'instant' }),
-      onComplete: () => release(),
-    });
-    const events = ['wheel', 'touchstart', 'keydown'];
-    const release = () => {
-      run.stop();
-      events.forEach((n) => window.removeEventListener(n, release));
-    };
-    events.forEach((n) => window.addEventListener(n, release, { passive: true }));
-  };
+    const run = animate(p, 1, { duration: 8, ease: [0.4, 0, 0.5, 1], onComplete: () => setStage('open') });
+    return () => run.stop();
+  }, [stage, reduced, p]);
 
   return (
-    <section id="home" ref={trackRef} className="relative h-[520svh] bg-burgundy text-beige">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-royal" style={{ '--w': 'min(105vw, 60svh)' }}>
+    <section id="home" className="relative bg-burgundy text-beige">
+      <div className="relative h-[100svh] overflow-hidden bg-royal" style={{ '--w': 'min(105vw, 60svh)' }}>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgba(150,52,84,.45),transparent_65%)]" />
 
         {/* the couple's monogram in the night sky, above the palace */}
@@ -122,7 +135,7 @@ export default function Hero({ t }) {
 
         {/* names and date, over the dimmed courtyard */}
         <motion.div className="absolute inset-0 bg-[#2a101b]/85" style={{ opacity: dimOpacity }} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-10 pointer-events-none">
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-20 pointer-events-none">
           <motion.img
             src="/ganesh.png"
             alt={t.invocation}
@@ -130,7 +143,7 @@ export default function Hero({ t }) {
             style={{ opacity: dateOpacity }}
             draggable="false"
           />
-          <motion.div className="relative w-[70vw] max-w-[360px] sm:max-w-[400px]" style={{ opacity: logoOpacity, scale: logoScale }}>
+          <motion.div className="relative w-[min(70vw,44svh)] max-w-[400px]" style={{ opacity: logoOpacity, scale: logoScale }}>
             <Logo tone="light" className="w-full" />
           </motion.div>
           <motion.div className="relative text-center mt-6 sm:mt-8" style={{ opacity: dateOpacity, y: dateY }}>
@@ -152,29 +165,55 @@ export default function Hero({ t }) {
           <HangingDiya id="diya-r" className="right-[4%] sm:right-[12%] lg:right-[18%]" chain="h-[8svh] sm:h-[16svh]" delay={0.8} swing={4.1} reduced={reduced} />
         </motion.div>
 
-        <motion.a
-          href="#invitation"
-          onClick={onHint}
-          className="absolute z-30 bottom-7 sm:bottom-9 left-1/2 -translate-x-1/2 text-gold-light"
-          style={{ opacity: hintOpacity }}
-          aria-label={t.hero.scroll}
-        >
-          <motion.span
-            className="flex flex-col items-center gap-2"
+        {/* the whole cover is the button */}
+        {stage !== 'open' && (
+          <button
+            type="button"
+            onClick={() => setStage('opening')}
+            disabled={stage === 'opening'}
+            aria-label={t.hero.tap}
+            className="absolute inset-0 z-30 w-full h-full cursor-pointer disabled:cursor-default focus:outline-none [-webkit-tap-highlight-color:transparent] text-gold-light"
+          >
+            <motion.span className="absolute inset-x-0 bottom-7 sm:bottom-9 block" style={{ opacity: hintOpacity }}>
+              <motion.span
+                className="flex flex-col items-center gap-3"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.2, duration: 1 }}
+              >
+                <span className="font-heading font-semibold text-sm sm:text-base tracking-[0.25em] [html[lang=gu]_&]:tracking-normal [html[lang=gu]_&]:text-base uppercase whitespace-nowrap [text-shadow:0_1px_6px_rgba(29,10,18,.95)]">
+                  {t.hero.tap}
+                </span>
+                <span className="relative block w-9 h-9" aria-hidden="true">
+                  <motion.span
+                    className="absolute inset-0 rounded-full border border-gold-light"
+                    animate={reduced ? undefined : { scale: [0.4, 1.15], opacity: [0.9, 0] }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+                  />
+                  <span className="absolute inset-0 m-auto w-3 h-3 rounded-full bg-gold-light" />
+                </span>
+              </motion.span>
+            </motion.span>
+          </button>
+        )}
+
+        {/* once open, a small cue that there is more below */}
+        {stage === 'open' && (
+          <motion.a
+            href="#invitation"
+            aria-label={t.hero.scroll}
+            className="absolute z-30 bottom-7 sm:bottom-9 left-1/2 -ml-3 block w-6 h-10 rounded-full border border-gold-light/70"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.8, duration: 1 }}
+            transition={{ duration: 0.8 }}
           >
-          <span className="font-heading font-semibold text-sm sm:text-base tracking-[0.25em] uppercase whitespace-nowrap [text-shadow:0_1px_6px_rgba(29,10,18,.95)]">{t.hero.scroll}</span>
-          <span className="block w-6 h-10 rounded-full border border-gold-light/70 relative" aria-hidden="true">
             <motion.span
               className="absolute left-1/2 top-2 -ml-[3px] w-1.5 h-1.5 rounded-full bg-gold-light"
               animate={{ y: [0, 14, 0], opacity: [1, 0.2, 1] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
             />
-          </span>
-          </motion.span>
-        </motion.a>
+          </motion.a>
+        )}
       </div>
     </section>
   );

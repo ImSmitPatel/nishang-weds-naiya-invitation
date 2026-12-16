@@ -2,7 +2,7 @@ import { motion, useMotionTemplate, useTransform } from 'framer-motion';
 
 /**
  * The palace as real CSS 3D layers (front to back): flowers and diya bowls, the palace front with an open doorway, two hinged doors, the couple on their pedestal, and the courtyard.
- * Scrolling moves the camera forward through the doorway.
+ * Opening the cover moves the camera forward through the doorway.
  *
  * All sizes are fractions of --w, the width of the palace picture (941 x 1671 px).
  * Regenerating the artwork: original picture in docs/hero-palace-original.webp.
