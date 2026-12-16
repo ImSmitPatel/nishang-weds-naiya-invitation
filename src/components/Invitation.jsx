@@ -1,15 +1,16 @@
 import { Reveal } from './ui.jsx';
 import { Danda, Divider, Toran, OrnateCard } from './Ornaments.jsx';
 import { Icon } from './ui.jsx';
+import FitLine from './FitLine.jsx';
 import config from '../config.js';
 
 export default function Invitation({ t, lang, guestName }) {
   const greeting = guestName ? (
     <>
       <span className="block font-heading text-2xl sm:text-3xl text-gold-dark tracking-wide">{t.invite.dear}</span>
-      <span className="block font-display font-medium text-burgundy text-3xl sm:text-5xl leading-tight mt-2 break-words" lang="en">
+      <FitLine className="font-display font-medium text-burgundy text-3xl sm:text-5xl leading-tight mt-2 -mx-2 sm:mx-0" lang="en">
         {guestName}
-      </span>
+      </FitLine>
     </>
   ) : (
     <span className="block font-display font-medium text-burgundy text-3xl sm:text-5xl leading-tight">{t.invite.generic}</span>
