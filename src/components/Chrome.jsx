@@ -154,6 +154,12 @@ export function Footer({ t }) {
           {t.hero.weekday} · {t.hero.date}
         </p>
       </div>
+      <p lang="en" className="absolute inset-x-0 bottom-5 font-body text-xs tracking-wide text-beige/60">
+        Made with love by{' '}
+        <a href="https://codeclimb.in" target="_blank" rel="noopener" className="py-2 text-gold-light/80 hover:text-gold-light transition-colors">
+          CodeClimb.in
+        </a>
+      </p>
     </footer>
   );
 }
