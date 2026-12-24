@@ -200,6 +200,7 @@ export default function RsvpSection({ t, lang, guestName }) {
               <Button
                 href={pdf}
                 download={pdf.split('/').pop()}
+                target="_self"
                 variant="ghostLight"
                 icon={Icon.download}
               >
