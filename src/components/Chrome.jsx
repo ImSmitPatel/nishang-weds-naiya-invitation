@@ -156,7 +156,7 @@ export function Footer({ t }) {
       </div>
       <p lang="en" className="absolute inset-x-0 bottom-5 font-body text-xs tracking-wide text-beige/60">
         Made with love by{' '}
-        <a href="https://codeclimb.in" target="_blank" rel="noopener" className="py-2 text-gold-light/80 hover:text-gold-light transition-colors">
+        <a href={`https://codeclimb.in/?utm_source=nishangwedsnaiya&utm_medium=referral&utm_campaign=footer_credit&utm_content=${t.htmlLang}`} target="_blank" rel="noopener" className="py-2 text-gold-light/80 hover:text-gold-light transition-colors">
           CodeClimb.in
         </a>
       </p>
