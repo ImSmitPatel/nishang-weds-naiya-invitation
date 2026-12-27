@@ -16,6 +16,7 @@
     "@fontsource/hind-vadodara": "^5.3.1",
     "@fontsource/noto-serif-gujarati": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
+    "@vercel/analytics": "^2.0.1",
     "framer-motion": "^11.11.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
